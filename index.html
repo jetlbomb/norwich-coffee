@@ -367,6 +367,82 @@
       </div>
     </div>
 
+    <!-- Details Modal -->
+<div id="detailsModal" class="fixed inset-0 z-50 hidden items-center justify-center">
+  <div class="modal-backdrop absolute inset-0"></div>
+
+  <div class="relative w-[95vw] max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="rounded-3xl bg-white/80 shadow-xl ring-1 ring-slate-200/60 backdrop-blur">
+      <div class="flex items-start justify-between gap-4 border-b border-transparent p-5">
+        <div class="min-w-0">
+          <h3 id="detailsTitle" class="truncate text-lg font-semibold">Place</h3>
+          <p id="detailsSubtitle" class="truncate text-sm text-slate-600">Location</p>
+        </div>
+        <button id="closeDetailsBtn" class="rounded-2xl px-3 py-2 text-sm hover:bg-slate-50">Close</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Placeholder tile (same vibe as cards) -->
+        <div id="detailsTile" class="h-32 w-full rounded-2xl bg-gradient-to-br from-[var(--orange-100)] to-white ring-1 ring-slate-200/60 flex items-center justify-center text-5xl">
+          ☕
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+            <p class="text-xs text-slate-500">Type</p>
+            <p id="detailsType" class="text-sm font-semibold">—</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+            <p class="text-xs text-slate-500">Flat white</p>
+            <p id="detailsRating" class="text-sm font-semibold">—</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+            <p class="text-xs text-slate-500">Price</p>
+            <p id="detailsPrice" class="text-sm font-semibold">—</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+          <p class="text-xs text-slate-500">Vibes</p>
+          <div id="detailsVibes" class="mt-2 flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+          <p class="text-xs text-slate-500">Notes</p>
+          <p id="detailsNotes" class="mt-1 text-sm text-slate-700">—</p>
+        </div>
+
+        <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+          <p class="text-xs text-slate-500">Why here?</p>
+          <p id="detailsWhy" class="mt-1 text-sm text-slate-700">—</p>
+        </div>
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <button id="detailsDeleteBtn"
+            class="hidden rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
+            Delete
+          </button>
+
+          <div class="flex gap-2 sm:justify-end">
+            <button id="detailsEditBtn"
+              class="rounded-2xl bg-[var(--orange-600)] px-4 py-2 text-sm font-semibold text-white shadow-sm
+                     hover:bg-[var(--orange-700)] transition active:scale-[.98]">
+              Edit
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500">
+          Tip: editing is separate so you can browse without accidentally changing stuff.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
     <script type="module">
       /***********************
        *  Firebase imports
@@ -490,6 +566,46 @@
   return map[type] || "☕";
 }
 
+let activeDetailsPlace = null;
+
+function openDetails(place){
+  activeDetailsPlace = place;
+
+  $("detailsModal").classList.remove("hidden");
+  $("detailsModal").classList.add("flex");
+
+  $("detailsTitle").textContent = place.place ?? "—";
+  $("detailsSubtitle").textContent = place.location ?? "";
+
+  // icon tile
+  $("detailsTile").textContent = placeIcon(place.type);
+
+  $("detailsType").textContent = place.type ?? "—";
+  $("detailsRating").textContent = place.flatWhiteRating ? `★ ${place.flatWhiteRating}/5` : "—";
+  $("detailsPrice").textContent = (place.priceFlatWhite != null) ? money(place.priceFlatWhite) : "—";
+
+  $("detailsNotes").textContent = place.flatWhiteNotes?.trim() ? place.flatWhiteNotes : "—";
+  $("detailsWhy").textContent = place.whyHere?.trim() ? place.whyHere : "—";
+
+  const vibesWrap = $("detailsVibes");
+  vibesWrap.innerHTML = "";
+  (place.vibeTags ?? []).forEach(v => {
+    const chip = document.createElement("span");
+    chip.className = "rounded-full bg-[var(--orange-100)] px-3 py-1 text-xs ring-1 ring-[var(--orange-200)]";
+    chip.textContent = v;
+    vibesWrap.appendChild(chip);
+  });
+
+  // show delete button only if you want to allow delete from details
+  $("detailsDeleteBtn").classList.add("hidden");
+}
+
+function closeDetails(){
+  $("detailsModal").classList.add("hidden");
+  $("detailsModal").classList.remove("flex");
+  activeDetailsPlace = null;
+}
+
       /***********************
        *  Modal
        ***********************/
@@ -601,7 +717,7 @@ const tile = `
                    transition hover:shadow-md hover:-translate-y-0.5"
             data-id="${esc(p.id)}">
             
-${tile}   <!-- 👈 YOU ARE WORKING HERE -->
+${tile}
 
     <div class="mt-3 flex items-start justify-between gap-3">
       <div class="min-w-0">
@@ -637,7 +753,7 @@ ${tile}   <!-- 👈 YOU ARE WORKING HERE -->
           btn.addEventListener("click", () => {
             const id = btn.getAttribute("data-id");
             const p = allPlaces.find(x => x.id === id);
-            if (p) openModal("edit", p);
+            if (p) openDetails(p);
           });
         });
       }
@@ -932,6 +1048,18 @@ ${tile}   <!-- 👈 YOU ARE WORKING HERE -->
           alert("Delete failed.");
         }
       });
+
+      $("closeDetailsBtn").addEventListener("click", closeDetails);
+
+$("detailsModal").addEventListener("click", (e) => {
+  if (e.target.classList.contains("modal-backdrop")) closeDetails();
+});
+
+$("detailsEditBtn").addEventListener("click", () => {
+  if (!activeDetailsPlace) return;
+  closeDetails();
+  openModal("edit", activeDetailsPlace);
+});
 
       // Filters
       $("searchBox").addEventListener("input", applyFilters);
