@@ -387,23 +387,29 @@
           ☕
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
-            <p class="text-xs text-slate-500">Type</p>
-            <p id="detailsType" class="text-sm font-semibold">—</p>
-          </div>
+        <div class="grid gap-3 sm:grid-cols-4">
+<div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+    <p class="text-xs text-slate-500">Rating</p>
+    <p id="detailsRating" class="text-lg font-semibold">—</p>
+  </div>
+    
+  <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+    <p class="text-xs text-slate-500">Flat white</p>
+    <p id="detailsPrice" class="text-lg font-semibold">—</p>
+  </div>
 
-          <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
-            <p class="text-xs text-slate-500">Flat white</p>
-            <p id="detailsRating" class="text-sm font-semibold">—</p>
-          </div>
+  <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+    <p class="text-xs text-slate-500">Alt milk</p>
+    <p id="detailsAltMilk" class="text-lg font-semibold">—</p>
+  </div>
 
-          <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
-            <p class="text-xs text-slate-500">Flat white price</p>
-            <p id="detailsPrice" class="text-sm font-semibold">—</p>
-          </div>
-        </div>
+  <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+    <p class="text-xs text-slate-500">Syrup</p>
+    <p id="detailsSyrup" class="text-lg font-semibold">—</p>
+  </div>
 
+</div>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2"></div>
         <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
           <p class="text-xs text-slate-500">Vibes</p>
           <div id="detailsVibes" class="mt-2 flex flex-wrap gap-2"></div>
@@ -417,16 +423,6 @@
         <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
           <p class="text-xs text-slate-500">Why here?</p>
           <p id="detailsWhy" class="mt-1 text-sm text-slate-700">—</p>
-        </div>
-
-        <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
-          <p class="text-xs text-slate-500">Alt milk</p>
-          <p id="detailsAltMilk" class="text-sm font-semibold">—</p>
-        </div>
-
-        <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60 lg:col-span-2">
-          <p class="text-xs text-slate-500">Syrup</p>
-          <p id="detailsSyrup" class="text-sm font-semibold">—</p>
         </div>
       </div>
 
@@ -593,11 +589,18 @@ function openDetails(place){
 
   $("detailsTile").textContent = placeIcon(place.type);
 
-  $("detailsType").textContent = place.type ?? "—";
-  $("detailsRating").textContent = place.flatWhiteRating ? `★ ${place.flatWhiteRating}/5` : "—";
-  $("detailsPrice").textContent = (place.priceFlatWhite != null) ? money(place.priceFlatWhite) : "—";
-  $("detailsAltMilk").textContent = (place.priceAltMilk != null) ? money(place.priceAltMilk) : "—";
-  $("detailsSyrup").textContent = (place.priceSyrup != null) ? money(place.priceSyrup) : "—";
+
+$("detailsPrice").textContent =
+  place.priceFlatWhite != null ? money(place.priceFlatWhite) : "—";
+
+$("detailsAltMilk").textContent =
+  place.priceAltMilk != null ? money(place.priceAltMilk) : "—";
+
+$("detailsSyrup").textContent =
+  place.priceSyrup != null ? money(place.priceSyrup) : "—";
+
+$("detailsRating").textContent =
+  place.flatWhiteRating ? `★ ${place.flatWhiteRating}/5` : "—";
 
   $("detailsNotes").textContent = place.flatWhiteNotes?.trim() ? place.flatWhiteNotes : "—";
   $("detailsWhy").textContent = place.whyHere?.trim() ? place.whyHere : "—";
