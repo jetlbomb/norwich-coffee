@@ -387,7 +387,7 @@
           ☕
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
             <p class="text-xs text-slate-500">Type</p>
             <p id="detailsType" class="text-sm font-semibold">—</p>
@@ -399,7 +399,7 @@
           </div>
 
           <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
-            <p class="text-xs text-slate-500">Price</p>
+            <p class="text-xs text-slate-500">Flat white price</p>
             <p id="detailsPrice" class="text-sm font-semibold">—</p>
           </div>
         </div>
@@ -410,7 +410,7 @@
         </div>
 
         <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
-          <p class="text-xs text-slate-500">Notes</p>
+          <p class="text-xs text-slate-500">Flat white notes</p>
           <p id="detailsNotes" class="mt-1 text-sm text-slate-700">—</p>
         </div>
 
@@ -418,6 +418,17 @@
           <p class="text-xs text-slate-500">Why here?</p>
           <p id="detailsWhy" class="mt-1 text-sm text-slate-700">—</p>
         </div>
+
+        <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60">
+          <p class="text-xs text-slate-500">Alt milk</p>
+          <p id="detailsAltMilk" class="text-sm font-semibold">—</p>
+        </div>
+
+        <div class="rounded-2xl bg-white/70 p-4 ring-1 ring-slate-200/60 lg:col-span-2">
+          <p class="text-xs text-slate-500">Syrup</p>
+          <p id="detailsSyrup" class="text-sm font-semibold">—</p>
+        </div>
+      </div>
 
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
           <button id="detailsDeleteBtn"
@@ -571,18 +582,22 @@ let activeDetailsPlace = null;
 function openDetails(place){
   activeDetailsPlace = place;
 
-  $("detailsModal").classList.remove("hidden");
-  $("detailsModal").classList.add("flex");
+  const modal = $("detailsModal");
+  modal.dataset.placeId = place.id;
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 
   $("detailsTitle").textContent = place.place ?? "—";
   $("detailsSubtitle").textContent = place.location ?? "";
 
-  // icon tile
   $("detailsTile").textContent = placeIcon(place.type);
 
   $("detailsType").textContent = place.type ?? "—";
   $("detailsRating").textContent = place.flatWhiteRating ? `★ ${place.flatWhiteRating}/5` : "—";
   $("detailsPrice").textContent = (place.priceFlatWhite != null) ? money(place.priceFlatWhite) : "—";
+  $("detailsAltMilk").textContent = (place.priceAltMilk != null) ? money(place.priceAltMilk) : "—";
+  $("detailsSyrup").textContent = (place.priceSyrup != null) ? money(place.priceSyrup) : "—";
 
   $("detailsNotes").textContent = place.flatWhiteNotes?.trim() ? place.flatWhiteNotes : "—";
   $("detailsWhy").textContent = place.whyHere?.trim() ? place.whyHere : "—";
@@ -596,13 +611,13 @@ function openDetails(place){
     vibesWrap.appendChild(chip);
   });
 
-  // show delete button only if you want to allow delete from details
-  $("detailsDeleteBtn").classList.add("hidden");
+  $("detailsDeleteBtn").classList.add("hidden"); // keep hidden for now
 }
 
 function closeDetails(){
-  $("detailsModal").classList.add("hidden");
-  $("detailsModal").classList.remove("flex");
+  const modal = $("detailsModal");
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
   activeDetailsPlace = null;
 }
 
@@ -1056,9 +1071,12 @@ $("detailsModal").addEventListener("click", (e) => {
 });
 
 $("detailsEditBtn").addEventListener("click", () => {
-  if (!activeDetailsPlace) return;
+  const id = $("detailsModal").dataset.placeId;
+  const p = allPlaces.find(x => x.id === id);
+  if (!p) return;
+
   closeDetails();
-  openModal("edit", activeDetailsPlace);
+  openModal("edit", p);
 });
 
       // Filters
