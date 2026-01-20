@@ -1,0 +1,33 @@
+    /* tiny niceties */
+      .chip { display:inline-flex; align-items:center; gap:.4rem; padding:.25rem .6rem; border-radius:999px; font-size:.85rem; border:1px solid rgb(226 232 240); }
+      .chip button { opacity:.75; }
+      .chip button:hover { opacity:1; }
+      .modal-backdrop { background: rgba(2,6,23,.55); }
+      .mono { font-variant-numeric: tabular-nums; }
+      .hidden-page { display: none; }
+      :root {
+  --orange-50:  #fdf7ef;
+  --orange-100: #fbedd9;
+  --orange-200: #f6d8b2;
+  --orange-300: #efbe82;
+  --orange-400: #e8994f;
+  --orange-500: #e27d2d;
+  --orange-600: #d46522;
+  --orange-700: #b04e1e;
+  --orange-800: #8c3f20;
+  --orange-900: #71351d;
+  --orange-950: #3d190d;
+}
+.field {
+  border-radius: 1rem;
+  background: rgba(255,255,255,.75);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+  border: 1px solid rgba(148, 163, 184, .35);
+  padding: .55rem .75rem;
+  font-size: .875rem;
+  width: 100%;
+}
+.field:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(246, 216, 178, .9); /* orange-200 vibe */
+}
