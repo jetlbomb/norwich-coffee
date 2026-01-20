@@ -57,7 +57,7 @@
       /***********************
        *  DOM helpers
        ***********************/
-      const $ = (id) => document.getElementById(id);
+      const $ = (placeId) => document.getElementById(placeId);
       const esc = (s) => (s ?? "").toString().replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[c]));
 
       function money(n){
@@ -126,7 +126,7 @@ function openDetails(place){
   activeDetailsPlace = place;
 
   const modal = $("detailsModal");
-  modal.dataset.placeId = place.id;
+  modal.dataset.placeId = place.placeId;
 
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -280,7 +280,7 @@ const tile = `
   return `
     <button class="group w-full text-left rounded-3xl bg-white/70 p-4 shadow-sm ring-1 ring-slate-200/60
                    transition hover:shadow-md hover:-translate-y-0.5"
-            data-id="${esc(p.id)}">
+            data-id="${esc(p.placeId)}">
             
 ${tile}
 
@@ -316,9 +316,9 @@ ${tile}
 
         wrap.querySelectorAll("button[data-id]").forEach(btn => {
           btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-id");
-            const p = allPlaces.find(x => x.id === id);
-            if (p) openDetails(p);
+            const placeId = btn.getAttribute("data-id");
+            const selectedPlace = allPlaces.find(x => x.placeId === placeId);
+            if (selectedPlace) openDetails(selectedPlace);
           });
         });
       }
@@ -470,7 +470,7 @@ ${tile}
               </div>
               <div class="mt-2 flex flex-wrap gap-2">${chips}</div>
               <div class="mt-2 flex gap-2">
-                <button class="openFromSuggest rounded-2xl border border-transparent px-3 py-2 text-sm hover:bg-slate-50" data-id="${esc(p.id)}">
+                <button class="openFromSuggest rounded-2xl border border-transparent px-3 py-2 text-sm hover:bg-slate-50" data-id="${esc(p.placeId)}">
                   Open
                 </button>
               </div>
@@ -480,9 +480,9 @@ ${tile}
 
         box.querySelectorAll(".openFromSuggest").forEach(btn => {
           btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-id");
-            const p = allPlaces.find(x => x.id === id);
-            if (p) openModal("edit", p);
+            const placeId = btn.getAttribute("data-id");
+            const selectedPlace = allPlaces.find(x => x.placeId === placeId);
+            if (selectedPlace) openModal("edit", selectedPlace);
           });
         });
       }
@@ -542,7 +542,7 @@ ${tile}
         // realtime list
         const q = query(collection(db, "places"), orderBy("updatedAt", "desc"));
         onSnapshot(q, (snap) => {
-          allPlaces = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          allPlaces = snap.docs.map(d => ({ placeId: d.id, ...d.data() }));
           applyFilters();
         }, (err) => {
           console.error(err);
@@ -566,7 +566,7 @@ ${tile}
           return;
         }
 
-        const id = $("docId").value.trim();
+        const placeId = $("docId").value.trim();
         const data = {
           place: $("place").value.trim(),
           location: $("location").value.trim(),
@@ -585,8 +585,8 @@ ${tile}
         };
 
         try {
-          if (id){
-            await updateDoc(doc(db, "places", id), data);
+          if (placeId){
+            await updateDoc(doc(db, "places", placeId), data);
           } else {
             await addDoc(collection(db, "places"), {
               ...data,
@@ -602,11 +602,11 @@ ${tile}
       });
 
       $("deleteBtn").addEventListener("click", async () => {
-        const id = $("docId").value.trim();
-        if (!id) return;
+        const placeId = $("docId").value.trim();
+        if (!placeId) return;
         if (!confirm("Delete this place?")) return;
         try {
-          await deleteDoc(doc(db, "places", id));
+          await deleteDoc(doc(db, "places", placeId));
           closeModal();
         } catch (err){
           console.error(err);
@@ -621,12 +621,12 @@ $("detailsModal").addEventListener("click", (e) => {
 });
 
 $("detailsEditBtn").addEventListener("click", () => {
-  const id = $("detailsModal").dataset.placeId;
-  const p = allPlaces.find(x => x.id === id);
-  if (!p) return;
+  const placeId = $("detailsModal").dataset.placeId;
+  const selectedPlace = allPlaces.find(x => x.placeId === placeId);
+  if (!selectedPlace) return;
 
   closeDetails();
-  openModal("edit", p);
+  openModal('edit', selectedPlace);
 });
 
       // Filters

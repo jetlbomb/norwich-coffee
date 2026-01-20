@@ -18,6 +18,9 @@
   --orange-900: #71351d;
   --orange-950: #3d190d;
 }
+.page-bg {
+  background: var(--orange-50);
+}
 .field {
   border-radius: 1rem;
   background: rgba(255,255,255,.75);
